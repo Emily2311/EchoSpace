@@ -51,7 +51,7 @@ class PostController extends BaseController
             'texto' => $texto,
         ]);
 
-        return redirect()->to('/feed');
+        return redirect()->back();
     }
 
     public function perfil($id)

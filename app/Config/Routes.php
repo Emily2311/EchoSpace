@@ -16,6 +16,7 @@ $routes->post('/salvar-cadastro', 'AuthController::salvarCadastro');
 
 $routes->get('/logout', 'AuthController::logout');
 
+$routes->get('/test', 'TestController::index');
 $routes->get('/feed', 'PostController::index');
 $routes->post('/postar', 'PostController::salvar');
 $routes->get('/postagem/excluir/(:num)', 'PostController::excluir/$1');

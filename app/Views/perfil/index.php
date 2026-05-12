@@ -371,29 +371,31 @@
         <div class="glass-card p-4 mb-4">
     <h3 class="section-title mb-3">Criar nova publicação</h3>
 
-    <form action="/postagem/salvar" method="post">
-        <?= csrf_field() ?>
+    <form action="/postar" method="post">
+    <?= csrf_field() ?>
 
-        <div class="mb-3">
-            <textarea 
-                name="texto" 
-                class="form-control custom-textarea" 
-                rows="4" 
-                placeholder="No que você está pensando, <?= esc($usuario['nome']) ?>?"
-                required
-            ></textarea>
-        </div>
+    <div class="mb-3">
+        <textarea 
+            name="texto" 
+            class="form-control custom-textarea" 
+            rows="4" 
+            placeholder="No que você está pensando, <?= esc($usuario['nome']) ?>?"
+            required
+        ></textarea>
+    </div>
 
-        <div class="d-flex justify-content-end">
-            <button type="submit" class="btn btn-publish">
-                Publicar
-            </button>
-        </div>
-    </form>
+    <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-publish">
+            Publicar
+        </button>
+    </div>
+</form>
+
 </div>
 
         <h2 class="section-title">Publicações</h2>
 
+        <div id="posts-container">
         <?php if(empty($postagens)): ?>
             <div class="glass-card empty-state">
                 <strong>Nenhum post ainda</strong>
@@ -444,9 +446,99 @@
 
             </div>
         <?php endforeach; ?>
+        </div>
 
     </div>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const postForm = document.querySelector('form[action="/postar"]');
+    if (postForm) {
+        postForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = postForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = 'Publicando...';
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData(postForm);
+                const response = await fetch(postForm.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const html = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const newPostsContainer = doc.getElementById('posts-container');
+                    const currentPostsContainer = document.getElementById('posts-container');
+                    if (newPostsContainer && currentPostsContainer) {
+                        currentPostsContainer.innerHTML = newPostsContainer.innerHTML;
+                    }
+                    
+                    const newStats = doc.querySelector('.stats-number');
+                    const currentStats = document.querySelector('.stats-number');
+                    if (newStats && currentStats) {
+                        currentStats.innerHTML = newStats.innerHTML;
+                    }
+                    
+                    postForm.reset();
+                }
+            } catch (error) {
+                console.error('Erro ao postar:', error);
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    document.addEventListener('click', async function(e) {
+        const deleteBtn = e.target.closest('.btn-delete');
+        if (deleteBtn) {
+            e.preventDefault();
+            if (confirm('Tem certeza que deseja excluir esta publicação?')) {
+                const originalText = deleteBtn.innerHTML;
+                deleteBtn.innerHTML = 'Excluindo...';
+                deleteBtn.style.pointerEvents = 'none';
+
+                try {
+                    const response = await fetch(deleteBtn.href);
+
+                    if (response.ok) {
+                        const postCard = deleteBtn.closest('.post-card');
+                        if (postCard) {
+                            postCard.style.transition = 'all 0.3s ease';
+                            postCard.style.opacity = '0';
+                            postCard.style.transform = 'scale(0.95)';
+                            setTimeout(() => {
+                                postCard.remove();
+                                const statsNumber = document.querySelector('.stats-number');
+                                if (statsNumber) {
+                                    const currentCount = parseInt(statsNumber.innerText);
+                                    if (!isNaN(currentCount) && currentCount > 0) {
+                                        statsNumber.innerText = currentCount - 1;
+                                    }
+                                }
+                            }, 300);
+                        }
+                    } else {
+                        deleteBtn.innerHTML = originalText;
+                        deleteBtn.style.pointerEvents = 'auto';
+                    }
+                } catch (error) {
+                    console.error('Erro ao excluir:', error);
+                    deleteBtn.innerHTML = originalText;
+                    deleteBtn.style.pointerEvents = 'auto';
+                }
+            }
+        }
+    });
+});
+</script>
 </body>
 </html>

@@ -1,3 +1,36 @@
+# EchoSpace - Rede Social
+
+EchoSpace é uma mini rede social construída com CodeIgniter 4, permitindo que os usuários postem, curtam e excluam mensagens de forma dinâmica.
+
+## Como Testar a Aplicação
+
+Para rodar e testar o projeto localmente, siga os passos abaixo:
+
+1. **Requisitos Prévios**:
+   - PHP 8.2 ou superior.
+   - Servidor MySQL rodando.
+   - Extensões do PHP `intl` e `mbstring` habilitadas.
+
+2. **Configuração do Banco de Dados**:
+   - O projeto está configurado no arquivo `.env` para conectar ao banco de dados `academico_net` no MySQL local (usuário `root`, sem senha). Se o seu banco tiver senha, altere a variável `database.default.password` no `.env`.
+   - Certifique-se de que as tabelas necessárias (`usuarios`, `postagens`, `likes`) já estão criadas no seu banco de dados.
+
+3. **Iniciando o Servidor Local**:
+   - Abra o terminal na pasta raiz do projeto.
+   - Inicie o servidor embutido do CodeIgniter com o comando:
+     ```bash
+     php spark serve
+     ```
+   - Acesse no seu navegador a URL informada (geralmente `http://localhost:8080`).
+
+4. **Testando as Funcionalidades**:
+   - **Login / Cadastro**: Na tela inicial, cadastre-se ou faça login com um usuário existente.
+   - **Postagem Assíncrona**: No seu Feed ou no Perfil, digite um texto na caixa de publicação e clique em "Publicar". O botão indicará "Publicando..." e o post aparecerá imediatamente na tela sem recarregá-la.
+   - **Exclusão de Posts**: Para apagar um post seu (você não pode apagar os de outros usuários), clique no botão "Excluir". Confirme a ação e o post desaparecerá com uma animação suave, também sem dar reload na página. Se você estiver no Perfil, o número de publicações totais será atualizado automaticamente.
+   - **Navegação (Navbar Fixa)**: Role a página de Feed para baixo e veja que a barra de navegação no topo permanece fixa e visível (efeito sticky) com estilo translúcido.
+
+---
+
 # CodeIgniter 4 Application Starter
 
 ## What is CodeIgniter?

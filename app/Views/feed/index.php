@@ -19,6 +19,9 @@
             background: rgba(17, 24, 39, 0.35);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
         }
 
         .brand-logo {
@@ -416,6 +419,7 @@
                 </div>
             </div>
 
+            <div id="posts-container">
             <?php foreach($postagens as $post): ?>
                 <div class="glass-card post-card mb-4">
                     <div class="card-body p-4">
@@ -473,6 +477,7 @@
                     </div>
                 </div>
             <?php endforeach; ?>
+            </div>
         </div>
 
         <div class="col-lg-3">
@@ -518,5 +523,80 @@
     </div>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const postForm = document.querySelector('form[action="/postar"]');
+    if (postForm) {
+        postForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = postForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = 'Publicando...';
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData(postForm);
+                const response = await fetch(postForm.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const html = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const newPostsContainer = doc.getElementById('posts-container');
+                    const currentPostsContainer = document.getElementById('posts-container');
+                    if (newPostsContainer && currentPostsContainer) {
+                        currentPostsContainer.innerHTML = newPostsContainer.innerHTML;
+                    }
+                    postForm.reset();
+                }
+            } catch (error) {
+                console.error('Erro ao postar:', error);
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    document.addEventListener('click', async function(e) {
+        const deleteBtn = e.target.closest('.btn-delete');
+        if (deleteBtn) {
+            e.preventDefault();
+            if (confirm('Tem certeza que deseja excluir esta publicação?')) {
+                const originalText = deleteBtn.innerHTML;
+                deleteBtn.innerHTML = 'Excluindo...';
+                deleteBtn.style.pointerEvents = 'none';
+
+                try {
+                    const response = await fetch(deleteBtn.href);
+
+                    if (response.ok) {
+                        const postCard = deleteBtn.closest('.post-card');
+                        if (postCard) {
+                            postCard.style.transition = 'all 0.3s ease';
+                            postCard.style.opacity = '0';
+                            postCard.style.transform = 'scale(0.95)';
+                            setTimeout(() => {
+                                postCard.remove();
+                            }, 300);
+                        }
+                    } else {
+                        deleteBtn.innerHTML = originalText;
+                        deleteBtn.style.pointerEvents = 'auto';
+                    }
+                } catch (error) {
+                    console.error('Erro ao excluir:', error);
+                    deleteBtn.innerHTML = originalText;
+                    deleteBtn.style.pointerEvents = 'auto';
+                }
+            }
+        }
+    });
+});
+</script>
 </body>
 </html>
